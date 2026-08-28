@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Hand to Hardware: Geometric Recognition of ASL Fingerspelling</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #fafafa;
+        }
+
+        .paper {
+            background: white;
+            padding: 60px 80px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            border-radius: 3px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            text-align: center;
+            color: #555;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .author-info {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .author-info p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .abstract {
+            background: #f5f5f5;
+            padding: 25px;
+            margin: 30px 0;
+            border-left: 4px solid #4a90d9;
+            border-radius: 3px;
+        }
+
+        .abstract h2 {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .abstract p {
+            font-size: 14px;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .keywords {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .keywords strong {
+            color: #333;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 40px 0 20px 0;
+            color: #1a1a1a;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 8px;
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 30px 0 15px 0;
+            color: #2a2a2a;
+        }
+
+        p {
+            margin: 15px 0;
+            text-align: justify;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .figure {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .figure-caption {
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 13px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #4a90d9;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        tr:hover {
+            background: #f0f7ff;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 20px 0;
+            line-height: 1.5;
+        }
+
+        .code-block .comment {
+            color: #757150;
+        }
+
+        .code-block .keyword {
+            color: #66d9ef;
+        }
+
+        .code-block .string {
+            color: #e6db74;
+        }
+
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 8px 0;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .references {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .references ol {
+            padding-left: 20px;
+        }
+
+        .references li {
+            margin: 10px 0;
+            text-indent: -20px;
+            padding-left: 20px;
+        }
+
+        .toc {
+            background: #f5f5f5;
+            padding: 20px 30px;
+            margin: 30px 0;
+            border-radius: 3px;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .toc li {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .toc a {
+            color: #4a90d9;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .section-number {
+            color: #4a90d9;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #888;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .paper {
+                box-shadow: none;
+                padding: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .paper {
+                padding: 30px 40px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="paper">
+        <h1>From Hand to Hardware</h1>
+        <p class="subtitle">Geometric Recognition of ASL Fingerspelling, from a Single Landmark Frame to a Physical 16×2 Character Display</p>
+        
+        <div class="author-info">
+            <p><strong>Siddharthan</strong></p>
+            <p>Independent Project — Embedded Systems & Computer Vision</p>
+            <p>August 2026</p>
+        </div>
+
+        <div class="abstract">
+            <h2>Abstract</h2>
+            <p>Vision-based recognition of American Sign Language (ASL) fingerspelling is usually treated as a classification problem for a trained model: collect a dataset, learn a mapping from image or landmark features to one of 26 letters, and report an accuracy figure. This report documents a narrower, training-free alternative implemented as one mode of a larger hand-gesture project. A single RGB webcam frame is reduced to 21 two-dimensional hand landmarks by MediaPipe Hands, from which a five-bit finger-extension vector and a handful of pairwise distances and angles are computed and resolved, by explicit hand-written rules, into one of 17 ASL letters that are reliably distinguishable from static two-dimensional geometry alone. A temporal hold-and-vote filter turns noisy per-frame guesses into a deliberate, debounced letter confirmation, which is streamed over a line-based USB-serial protocol to an ESP32 microcontroller driving a 16×2 character LCD — closing the loop from a bare hand in front of a laptop camera to a standalone physical display. Nine letters, along with every letter that depends on motion or wrist rotation, are explicitly out of scope; the report treats that boundary as a primary design result rather than an omission, and documents the specific geometric reason a single 2D landmark frame cannot resolve each excluded group. Twenty unit tests exercise every supported letter against synthetic landmark fixtures without requiring a camera, a trained model, or the microcontroller itself.</p>
+            <div class="keywords">
+                <strong>Keywords —</strong> ASL fingerspelling, hand-landmark geometry, MediaPipe Hands, rule-based classification, embedded HCI, ESP32
+            </div>
+        </div>
+
+        <div class="toc">
+            <h3>Contents</h3>
+            <ul>
+                <li><span class="section-number">1.</span><a href="#introduction">Introduction</a></li>
+                <li><span class="section-number">2.</span><a href="#related-work">Related Work</a></li>
+                <li><span class="section-number">3.</span><a href="#architecture">System Architecture</a></li>
+                <li><span class="section-number">4.</span><a href="#features">Feature Extraction</a></li>
+                <li><span class="section-number">5.</span><a href="#rules">Classification Rules</a></li>
+                <li><span class="section-number">6.</span><a href="#stabilization">Temporal Stabilization</a></li>
+                <li><span class="section-number">7.</span><a href="#scope">Scope Boundary</a></li>
+                <li><span class="section-number">8.</span><a href="#hardware">Hardware & Protocol</a></li>
+                <li><span class="section-number">9.</span><a href="#evaluation">Evaluation</a></li>
+                <li><span class="section-number">10.</span><a href="#discussion">Discussion & Future Work</a></li>
+                <li><span class="section-number">11.</span><a href="#conclusion">Conclusion</a></li>
+                <li><span class="section-number">A.</span><a href="#appendix">Appendix: Reproducibility</a></li>
+                <li><span class="section-number"></span><a href="#references">References</a></li>
+            </ul>
+        </div>
+
+        <h2 id="introduction"><span class="section-number">1.</span>Introduction</h2>
+        <p>Sign languages are complete natural languages, and fingerspelling — spelling a word letter by letter with the hand — is only one register of one of them, used chiefly for proper nouns, loanwords, and emphasis rather than as the primary channel of communication. It is, however, a convenient target for a first vision-based recognition system: unlike continuous signing, most of its 26 letters correspond to a single, roughly static hand shape held for a moment, which maps naturally onto a single camera frame rather than a video clip.</p>
+
+        <p>This report documents the sign-language mode of a larger two-mode hand-gesture project, whose sibling mode reads arithmetic-operator hand signs to drive a calculator. The two modes share only generic infrastructure — camera capture, the MediaPipe landmark model, the serial link, and a temporal-hold utility — and are otherwise fully independent: a separate Python entry point, a separate classifier module, and a separate microcontroller firmware image. This report is scoped to the sign-language mode alone.</p>
+
+        <p>The guiding constraint throughout is honesty about what single-frame two-dimensional landmark geometry can and cannot resolve, rather than reaching for a trained model to paper over the gap. Concretely, the system described here:</p>
+        <ul>
+            <li>Classifies 17 of the 26 ASL fingerspelling letters, plus one control gesture, from a single MediaPipe landmark frame, using only explicit distance, angle, and finger-state rules — no training data, no neural classifier;</li>
+            <li>Explicitly excludes the nine letters that single-frame 2D geometry cannot reliably tell apart, and documents the specific geometric reason for each, rather than guessing;</li>
+            <li>Debounces per-frame classification noise with a rolling majority vote and a hold-to-confirm timer before any letter is accepted into the spelled word;</li>
+            <li>Drives a real, physical output device — a 16×2 character LCD wired to an ESP32 — over a small text protocol, rather than stopping at an on-screen label.</li>
+        </ul>
+
+        <h2 id="related-work"><span class="section-number">2.</span>Related Work</h2>
+        <p>Landmark extraction rests on MediaPipe Hands [1], a single-camera model that regresses 21 keypoints per detected hand from one RGB frame at interactive frame rates, running on the general MediaPipe perception-pipeline runtime [2]. This project consumes only the model's normalized (x, y) output and discards its depth channel — a deliberate simplification discussed further in Section 10.</p>
+
+        <p>Camera-based fingerspelling recognition is an established research line. Pugeault and Bowden's early real-time system [3], for instance, paired a depth camera with per-letter randomized-forest classifiers trained on a captured dataset to cover most of the alphabet, including letters that require depth or fine texture to disambiguate. The system in this report makes close to the opposite set of trade-offs: an ordinary RGB webcam, zero training data, and a hand-written geometric rule set, in exchange for consciously covering less than the full alphabet — a scope decision developed at length in Section 7.</p>
+
+        <h2 id="architecture"><span class="section-number">3.</span>System Architecture</h2>
+        <p>The pipeline runs as six stages between the camera and the display (Figure 1). Frames arrive from the laptop's webcam at whatever rate OpenCV's capture loop delivers them. Each frame is handed to a MediaPipe HandLandmarker running in single-image mode (num_hands=1, detection/presence/tracking confidence thresholds of 0.6), which returns up to 21 normalized landmarks for the most confident hand in view. Those coordinates are converted to a plain list of (x, y) tuples and passed into a classification module that has no camera or machine-learning dependency of its own, so it can be exercised with synthetic coordinates alone (Section 9). The per-frame result — a letter, the control gesture, or nothing — is smoothed by a hold tracker (Section 6) before being treated as a confirmed event. Confirmed events, and lower-frequency live-progress updates, are serialized into short ASCII lines and written to the ESP32 over USB serial at 115200 baud; the firmware parses those lines and renders the current state to a 16×2 I²C character LCD (Section 8).</p>
+
+        <div class="figure">
+            <p><strong>Figure 1.</strong> The sign-language pipeline</p>
+            <div style="background: #fff; padding: 15px; margin: 15px 0; border: 1px dashed #ccc;">
+                <p style="font-family: monospace; font-size: 12px; text-align: left;">
+                    01 Webcam frame (cv2.VideoCapture)<br>
+                    &nbsp;&nbsp;↓<br>
+                    02 Hand landmarker → 21 × (x, y)<br>
+                    &nbsp;&nbsp;↓<br>
+                    03 Geometric classifier → classify_letter()<br>
+                    &nbsp;&nbsp;↓<br>
+                    04 Hold tracker → 6-frame vote, 3.0 s<br>
+                    &nbsp;&nbsp;↓<br>
+                    05 Serial protocol → 115200 baud, USB<br>
+                    &nbsp;&nbsp;↓<br>
+                    06 ESP32 + LCD → main_signlang.cpp
+                </p>
+            </div>
+            <p class="figure-caption">Stages 1–2 depend on MediaPipe and a camera; stages 3–4 are pure Python with no external dependency and are what Section 9's unit tests exercise directly; stages 5–6 cross the USB boundary onto the microcontroller.</p>
+        </div>
+
+        <h2 id="features"><span class="section-number">4.</span>Feature Extraction: From Landmarks to Finger States</h2>
+        <p>MediaPipe's hand model places 21 landmarks per hand at fixed anatomical positions (Figure 2): one wrist point and four joints along each of the five fingers. Every classification rule in this project is built from a small set of derived features computed over that fixed layout, rather than from the raw coordinates directly.</p>
+
+        <div class="figure">
+            <p><strong>Figure 2.</strong> The 21-point landmark layout, palm facing the camera</p>
+            <div style="background: #fff; padding: 15px; margin: 15px 0; border: 1px dashed #ccc;">
+                <p style="font-size: 13px; text-align: left;">
+                    <strong>Landmark indices:</strong><br>
+                    0: WRIST — origin for every distance in Sections 4–5<br>
+                    2/3/4: THUMB_MCP / _IP / _TIP<br>
+                    5/6/8: INDEX_MCP / _PIP / _TIP<br>
+                    9/12: MIDDLE_MCP / _TIP<br>
+                    13/16: RING_MCP / _TIP<br>
+                    17/20: PINKY_MCP / _TIP
+                </p>
+            </div>
+            <p class="figure-caption">Outlined points are referenced by name in the classification rules below; small filled points (PIP/DIP joints not otherwise named) complete the skeleton for reference. <em>scale</em>, used throughout as a size-normalizing unit, is the distance from point 0 to point 9 — roughly one palm length.</p>
+        </div>
+
+        <p>For each of the four non-thumb fingers, the finger is scored as <strong>extended</strong> when its fingertip landmark sits farther from the wrist than that finger's PIP joint does — a simple radial-distance comparison, tolerant of the hand's distance from the camera and its rotation about the camera axis, since both landmarks move together under either transform.</p>
+
+        <p>The thumb cannot use that rule on its own. A tucked thumb and an extended thumb are often nearly equidistant from the wrist, because the thumb's range of motion is mostly lateral — across the palm — rather than radial, toward or away from the wrist. The classifier adds a second, independent condition: the thumb tip must also sit farther than half a palm length from the index finger's base knuckle. A thumb counts as extended only when it is both farther from the wrist <em>and</em> splayed away from the rest of the hand.</p>
+
+        <p>The result is a five-element boolean tuple — (thumb, index, middle, ring, pinky) — computed by one shared function reused unchanged by both hand-gesture classifiers in the project: the arithmetic mode's digit/operator classifier, and the fingerspelling classifier described next.</p>
+
+        <h2 id="rules"><span class="section-number">5.</span>Geometric Classification Rules</h2>
+        <p>The five-bit finger state narrows the space of candidate letters, but it is not always sufficient on its own: several ASL letters share an identical finger-state pattern and are told apart only by finer geometry — how tightly two extended fingers are spread, whether two fingertips have crossed, or which direction the thumb points relative to the index finger. The classifier evaluates a fixed, ordered sequence of checks (Table 1): a coarse finger-state pattern first narrows the candidates to at most a handful of letters, and — only where that pattern is ambiguous by itself — a secondary geometric test, a distance ratio or an angle, chooses between them. Every threshold is a ratio of the palm-length <em>scale</em> defined in Figure 2, rather than an absolute pixel distance, which is what lets the same numbers work regardless of how close the signer's hand is to the camera.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Sign</th>
+                    <th>T</th>
+                    <th>I</th>
+                    <th>M</th>
+                    <th>R</th>
+                    <th>P</th>
+                    <th>Disambiguating Geometric Test</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>CLEAR</strong></td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>None needed — five fingers extended is unambiguous. Clears the spelled word rather than appending a letter.</td>
+                </tr>
+                <tr>
+                    <td><strong>O</strong></td>
+                    <td>–</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>–</td>
+                    <td>Fingertips clustered (index-tip↔ring-tip &lt; 0.5×scale) <em>and</em> average thumb-to-fingertip gap &lt; 0.35×scale.</td>
+                </tr>
+                <tr>
+                    <td><strong>C</strong></td>
+                    <td>–</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>–</td>
+                    <td>Same clustering test as O, but the thumb-to-fingertip gap falls between 0.35× and 0.85×scale.</td>
+                </tr>
+                <tr>
+                    <td><strong>X</strong></td>
+                    <td>○</td>
+                    <td>–</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>Index PIP joint bent to a hook: curl angle between 55° and 150°.</td>
+                </tr>
+                <tr>
+                    <td><strong>R</strong></td>
+                    <td>○</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>Index and middle fingertips have swapped left–right order relative to their base knuckles — physically crossed.</td>
+                </tr>
+                <tr>
+                    <td><strong>U</strong></td>
+                    <td>○</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>Not crossed; fingertip spread &lt; 0.45×scale.</td>
+                </tr>
+                <tr>
+                    <td><strong>V</strong></td>
+                    <td>○</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>Not crossed; fingertip spread ≥ 0.45×scale.</td>
+                </tr>
+                <tr>
+                    <td><strong>W</strong></td>
+                    <td>○</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>○</td>
+                    <td>None beyond the finger pattern.</td>
+                </tr>
+                <tr>
+                    <td><strong>Y</strong></td>
+                    <td>●</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>●</td>
+                    <td>None beyond the finger pattern ("hang loose").</td>
+                </tr>
+                <tr>
+                    <td><strong>I</strong></td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>●</td>
+                    <td>None beyond the finger pattern.</td>
+                </tr>
+                <tr>
+                    <td><strong>B</strong></td>
+                    <td>○</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>None beyond the finger pattern; thumb folds across the palm.</td>
+                </tr>
+                <tr>
+                    <td><strong>F</strong></td>
+                    <td>–</td>
+                    <td>○</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>Thumb tip ↔ index tip distance &lt; 0.35×scale (the two tips touch).</td>
+                </tr>
+                <tr>
+                    <td><strong>D</strong></td>
+                    <td>○</td>
+                    <td>●</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>None beyond the finger pattern.</td>
+                </tr>
+                <tr>
+                    <td><strong>G</strong></td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>Thumb and index pointing directions within 45° of parallel (hand rotated, both aimed the same way).</td>
+                </tr>
+                <tr>
+                    <td><strong>L</strong></td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>Thumb and index pointing directions more than 45° from parallel — the classic right-angle L.</td>
+                </tr>
+                <tr>
+                    <td><strong>K</strong></td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>●</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>None beyond the finger pattern; thumb braced near the middle finger.</td>
+                </tr>
+                <tr>
+                    <td><strong>A</strong></td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>Thumb tip↔index-tip distance ≥ thumb-tip↔index-PIP distance (thumb rests alongside, at knuckle height).</td>
+                </tr>
+                <tr>
+                    <td><strong>S</strong></td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>○</td>
+                    <td>Thumb tip↔index-tip distance &lt; thumb-tip↔index-PIP distance (thumb wraps up and across the folded fingers).</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="figure-caption"><strong>Table 1.</strong> Every supported hand shape, in the order the classifier evaluates them. ● extended, ○ folded, – not gated by finger state in this branch.</p>
+
+        <p>G/L and A/S are the clearest illustration of why the finger-state vector from Section 4 is not sufficient by itself: each pair shares one identical five-bit pattern and is separated entirely by its secondary test.</p>
+
+        <h2 id="stabilization"><span class="section-number">6.</span>Temporal Stabilization</h2>
+        <p>A single frame's classification is noisy — a finger can be misread for one frame out of thirty without the signer's hand shape actually changing. Rather than act on every frame, the system runs each raw label through a <strong>HoldTracker</strong> that combines two filters before a letter is accepted into the spelled word.</p>
+
+        <p>First, a six-frame rolling buffer keeps the most recent raw labels and takes their majority vote, so a lone flickered misread is outvoted by the frames around it rather than immediately changing what the system believes it is looking at. Second, once that majority label has been stable, the tracker starts a clock; the label is only <strong>confirmed</strong> — appended to the word, or, for the open-palm gesture, used to clear it — once it has been continuously stable for a configurable hold time, 3.0 seconds by default (--hold-seconds). Both the on-screen HUD and the LCD's first row reflect the tracker's progress live, roughly five times a second, as a "Show: X 73%" readout, so the 3-second window reads as deliberate rather than laggy: the signer sees immediate feedback that their hand shape registered, and watches the confirmation approach in real time. If the majority label changes before the hold completes, the clock resets rather than carrying over any partial progress toward the old label.</p>
+
+        <p>Confirming a letter, or the clear gesture, also resets the smoothing buffer outright, so a hand shape held slightly past its 3-second confirmation does not immediately re-trigger on the next frame. Two independent length guards keep an unattended session's spelled word bounded: the Python side keeps only the trailing 40 characters, and the firmware separately caps the string it accumulates at 200 characters, trimming from the front in both cases.</p>
+
+        <h2 id="scope"><span class="section-number">7.</span>Scope Boundary: What Is Deliberately Not Recognized</h2>
+        <p>Nine letters of the ASL alphabet are outside this system's scope, grouped below by the specific reason single-frame two-dimensional landmark geometry cannot resolve them (Table 2). This boundary is presented as a primary design result, not an omission to be apologized for.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Letters</th>
+                    <th>Why 2D Geometry Can't Resolve It</th>
+                    <th>Observed Fallback</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Motion-defined</strong></td>
+                    <td>J, Z</td>
+                    <td>Drawn as a trajectory — a hook, a zigzag — rather than held as a static pose; the classifier only ever receives one frame's coordinates, with no motion history.</td>
+                    <td>No branch matches; returns <em>None</em>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Rotation-ambiguous</strong></td>
+                    <td>H, P, Q</td>
+                    <td>Same joint layout as a supported letter (U, K, G respectively) rotated toward or away from the camera; a frontal projection of (x, y) landmarks cannot see that rotation.</td>
+                    <td>Read back as the 2D-identical look-alike — U, K, or G.</td>
+                </tr>
+                <tr>
+                    <td><strong>Sub-pixel thumb placement</strong></td>
+                    <td>E, M, N, T</td>
+                    <td>All closed-fist shapes with the thumb tucked at a slightly different position between or under the folded fingers — a few millimeters apart at typical webcam distance.</td>
+                    <td>Falls into the fist-cluster branch; returns A, S, or <em>None</em>.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="figure-caption"><strong>Table 2.</strong> Excluded letters, grouped by root cause, and how the classifier behaves when it encounters one.</p>
+
+        <p>An alternative, more common design would train a per-letter classifier on captured image data and let it produce some answer for every hand shape, including these nine — at the cost of a failure mode invisible until measured: the system would appear to support the full alphabet while silently guessing wrong on a fixed subset of it. Returning <em>None</em>, or a documented look-alike, for a shape the geometry genuinely cannot resolve trades coverage for a legible, bounded failure mode.</p>
+
+        <h2 id="hardware"><span class="section-number">8.</span>Hardware and Communication Protocol</h2>
+        <p>Confirmed letters and live hold-progress updates reach a physical display over the same USB-serial link used to flash the board: a newline-terminated ASCII protocol at 115200 baud, parsed a line at a time in the firmware (Table 3). Unknown message keys are ignored rather than rejected, so the protocol can grow without breaking older firmware.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Message</th>
+                    <th>Meaning</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>RESET</strong></td>
+                    <td>Clear the display and internal state back to idle.</td>
+                </tr>
+                <tr>
+                    <td><strong>LIVE:&lt;label&gt;:&lt;percent&gt;</strong></td>
+                    <td>Live hold feedback while a gesture is being held; <em>label</em> is a supported letter, CLEAR, or NONE; <em>percent</em> is hold progress, 0–100.</td>
+                </tr>
+                <tr>
+                    <td><strong>LETTER:&lt;A–Y&gt;</strong></td>
+                    <td>A letter has been confirmed and is appended to the spelled word.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="figure-caption"><strong>Table 3.</strong> The sign-language serial protocol.</p>
+
+        <p>The ESP32 renders this state onto a 16×2 character LCD wired over I²C (a PCF8574 backpack at address 0x27, SDA on GPIO 21, SCL on GPIO 22, clocked at 100 kHz for compatibility with cheap backpacks). Row 0 shows either the live hold readout or an idle prompt; row 1 shows the spelled word, right-truncated to a trailing 16-character window once it outgrows the screen, so the most recently spelled letters are always the ones visible rather than the oldest. At boot, the firmware probes the LCD's I²C address before trusting it is present; if nothing acknowledges, the onboard LED (GPIO 2) blinks continuously as an out-of-band fault signal, useful precisely when no serial monitor is attached to read a log message from.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>LCD Pin</th>
+                    <th>ESP32 Pin</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>VCC</strong></td>
+                    <td>5V / VIN</td>
+                </tr>
+                <tr>
+                    <td><strong>GND</strong></td>
+                    <td>GND</td>
+                </tr>
+                <tr>
+                    <td><strong>SDA</strong></td>
+                    <td>GPIO 21</td>
+                </tr>
+                <tr>
+                    <td><strong>SCL</strong></td>
+                    <td>GPIO 22</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="figure-caption"><strong>Table 4.</strong> Wiring — identical to the project's calculator mode.</p>
+
+        <p>The ESP32 can only run one firmware image at a time, so this mode and the arithmetic-calculator mode are built as two PlatformIO environments sharing a single project — <code>esp32doit-devkit-v1</code> for the calculator, <code>esp32doit-devkit-v1-signlang</code> for fingerspelling — and flashing one overwrites the other on the chip. Wiring is identical between the two; only the firmware image and the Python entry point differ.</p>
+
+        <h2 id="evaluation"><span class="section-number">9.</span>Evaluation</h2>
+        <p>Because the classifier in Sections 4–5 takes plain (x, y) tuples and has no MediaPipe, OpenCV, or serial dependency, it is exercised directly with hand-authored synthetic landmark fixtures — no camera, trained model, or microcontroller required. Twenty unit tests cover every one of the 17 supported letters plus the clear gesture, each built from a neutral base hand with specific joints overridden to the coordinates that hand shape produces, along with two negative cases: an unsupported finger pattern (middle finger only) that correctly returns <em>None</em>, and a malformed input with fewer than 21 points that returns <em>None</em> rather than raising.</p>
+
+        <div class="code-block">
+            <span class="comment"># Run test suite</span><br>
+            python -m unittest discover -s python -p <span class="string">"test_*.py"</span>
+        </div>
+
+        <p>Runs both the sign-language suite and the calculator's own gesture tests together, in well under a second, with only the Python standard library.</p>
+
+        <p>This validates the geometric thresholds in Table 1 against known-correct coordinates, and guards against regressions when a threshold constant is retuned — it is not a measured accuracy study against real camera footage of human signers across hand sizes, skin tones, lighting, or camera angle. That gap is named directly, rather than implied away by a passing test suite, and is carried forward as the first item in Section 10.</p>
+
+        <h2 id="discussion"><span class="section-number">10.</span>Discussion and Future Work</h2>
+        <ul>
+            <li><strong>Real-signer accuracy study.</strong> Replace or extend the synthetic-fixture suite with measured accuracy across signers, hand sizes, and lighting — the most direct way to close the gap named in Section 9.</li>
+            <li><strong>Motion buffering for J and Z.</strong> A short rolling window of recent landmark frames, rather than a single frame, could recognize a drawn trajectory without abandoning the training-free design used for every other letter.</li>
+            <li><strong>Depth or rotation history for H, P, Q.</strong> MediaPipe's third landmark coordinate is available but currently discarded (Section 2); reintroducing it, or tracking short-term wrist rotation, is the natural next attempt at this category specifically.</li>
+            <li><strong>A narrow, auditable model for E, M, N, T.</strong> Rather than replacing the rule set wholesale, a small classical model — for instance a shallow decision tree fit on a modest captured dataset — is a targeted upgrade path for exactly the letters that hand-tuned thresholds could not responsibly resolve.</li>
+            <li><strong>Beyond single-letter fingerspelling.</strong> Word-level or two-hand recognition is a substantially different problem from static single-letter classification and was out of scope here by design.</li>
+        </ul>
+
+        <h2 id="conclusion"><span class="section-number">11.</span>Conclusion</h2>
+        <p>This report described a fingerspelling recognizer built from explicit hand-landmark geometry rather than a trained model: no dataset, no GPU, and a classification module simple enough to unit-test with hand-written coordinates. Seventeen letters and one control gesture are recognized in real time from a single MediaPipe frame, stabilized against per-frame noise by a majority-vote and hold-to-confirm filter, and delivered over a small serial protocol to a physical ESP32-driven LCD — carrying the result off the screen and onto a standalone display. The nine letters left out are not a hidden weakness but a stated, geometrically justified boundary, tested and documented alongside everything the system does support. The result is a smaller claim than "recognizes ASL fingerspelling," and, for exactly that reason, one the implementation can actually stand behind.</p>
+
+        <h2 id="appendix"><span class="section-number">A.</span>Appendix: Reproducibility</h2>
+        <p>The sign-language mode lives entirely under <code>python/</code> and <code>firmware/</code> in the project repository, independent of the calculator mode's files of the same shape:</p>
+
+        <div class="code-block">
+            python/sign_language.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># entry point (camera + HUD + serial)</span><br>
+            python/sign_gestures.py&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># classify_letter() — this report's Sections 4-5</span><br>
+            python/test_sign_gestures.py <span class="comment"># 20 unit tests — this report's Section 9</span><br>
+            firmware/src/main_signlang.cpp <span class="comment"># ESP32 firmware — this report's Section 8</span>
+        </div>
+
+        <p>To run it against a webcam and an ESP32:</p>
+
+        <div class="code-block">
+            <span class="comment"># Flash firmware</span><br>
+            cd firmware<br>
+            pio run -e esp32doit-devkit-v1-signlang --target upload<br><br>
+            <span class="comment"># Run Python side</span><br>
+            cd ../python<br>
+            python -m venv .venv<br>
+            .venv\Scripts\activate<br>
+            pip install -r requirements.txt<br>
+            python sign_language.py --list-ports<br>
+            python sign_language.py
+        </div>
+
+        <p>Python 3.9–3.12 (MediaPipe's prebuilt wheels lag the newest interpreter releases). Pass <code>--no-serial</code> to run camera-and-HUD-only without an ESP32 attached, or run just the test suite from Section 9 with no hardware at all.</p>
+
+        <h2 id="references">References</h2>
+        <div class="references">
+            <ol>
+                <li>F. Zhang, V. Bazarevsky, A. Vakunov, A. Tkachenka, G. Sung, C.-L. Chang, and M. Grundmann, "MediaPipe Hands: On-device Real-time Hand Tracking," <em>arXiv:2006.10214</em>, 2020.</li>
+                <li>C. Lugaresi et al., "MediaPipe: A Framework for Building Perception Pipelines," <em>arXiv:1906.08172</em>, 2019.</li>
+                <li>N. Pugeault and R. Bowden, "Spelling It Out: Real-Time ASL Fingerspelling Recognition," <em>IEEE International Conference on Computer Vision Workshops (ICCV Workshops)</em>, 2011.</li>
+                <li>Espressif Systems, <em>ESP32 Series Datasheet</em> — microcontroller platform used for Section 8.</li>
+                <li>Hitachi, <em>HD44780U (LCD-II) Dot Matrix Liquid Crystal Display Controller/Driver</em> datasheet — the character-LCD controller behind the PCF8574 I²C backpack used in Section 8.</li>
+            </ol>
+        </div>
+
+        <div class="footer">
+            <p><em>From Hand to Hardware</em> — Siddharthan, August 2026<br>
+            Independent technical report, not peer-reviewed</p>
+        </div>
+    </div>
+</body>
+</html>
